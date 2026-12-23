@@ -45,3 +45,15 @@ Ağını bilmiyorsan önce `1` ile IP'ne bak. `wlan0` adresi `192.168.1.13` ise 
 - proot içindeki "root" gerçek root değildir; paket yakalama çalışmaz.
 - Android kısıtları yüzünden `ip` veya `nmap` bazı cihazlarda arayüz/route hatası verebilir.
 - Yakalanan `.pcap` dosyaları ev dizinine kaydedilir, Wireshark ile açılır.
+
+## Linux
+
+~~~bash
+sudo pacman -S nmap tcpdump    # Arch / Haza
+sudo apt install nmap tcpdump  # Debian / Ubuntu
+sudo install -m 755 netware.sh /usr/local/bin/netware
+~~~
+
+- Komutları repo klasöründe çalıştır.
+- Paket yakalama için `sudo netware` kullan; `.pcap` dosyası `/root` altına gidebilir.
+- Paketleri önceden kur; otomatik kurulum `sudo` kullanmaz.
