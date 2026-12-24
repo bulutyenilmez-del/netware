@@ -12,6 +12,16 @@ kur(){
   command -v "$1" >/dev/null
 }
 
+# Shizuku üzerinden shell yetkisiyle komut çalıştırır
+sz(){
+  command -v rish >/dev/null || return 1
+  rish -c "$1" </dev/null
+}
+
+agim(){
+  sz "ip -4 addr show wlan0" 2>/dev/null | tr -d '\r' | awk '/inet /{print $2; exit}'
+}
+
 afis(){
   local d=(
     '      __'
@@ -34,6 +44,7 @@ afis(){
     '2) Cihaz tarama'
     '3) Port tarama'
     '4) Paket yakalama (root)'
+    '5) IP-MAC tablosu (Shizuku)'
     'q) Çıkış'
     ''
   )
@@ -48,7 +59,7 @@ afis(){
 while true; do
 afis
 read -rp "Seçim: " s
-case "$s" in 1|2|3|4) ;; *) exit 0 ;; esac
+case "$s" in 1|2|3|4|5) ;; *) exit 0 ;; esac
 
 while true; do
   read -rp "Bu ağda işlem yapma iznin var mı? (evet/hayır): " izin || exit 1
@@ -59,9 +70,10 @@ while true; do
 done
 
 (case "$s" in
-1) ip -4 addr 2>/dev/null || ifconfig 2>/dev/null || echo "Arayüzler okunamadı. Wi-Fi ayarlarından IP'ne bak." ;;
+1) sz "ip -4 -br addr show up" 2>/dev/null || ip -4 addr 2>/dev/null || ifconfig 2>/dev/null || echo "Arayüzler okunamadı. Wi-Fi ayarlarından IP'ne bak." ;;
 2) kur nmap nmap || exit 1
-   read -rp "Ağ (örn. 192.168.1.0/24): " ag
+   v=$(agim)
+   read -rp "Ağ (boş = ${v:-yok, örn. 192.168.1.0/24}): " ag; ag=${ag:-$v}
    [[ $ag =~ ^$O/(2[4-9]|3[0-2])$ ]] || { echo "Yerel ağ gir (/24 - /32)."; exit 1; }
    nmap --unprivileged -sn -PS22,53,80,139,443,445,8080 "$ag" ;;
 3) kur nmap nmap || exit 1
@@ -74,6 +86,7 @@ done
    p="$HOME/netware-$(date +%s).pcap"
    if tcpdump -Z root -i "$a" -c 500 -w "$p"; then echo "Kaydedildi: $p"
    else echo "Yakalama başarısız. Gerçek root gerekiyor."; fi ;;
+5) sz "ip neigh" || echo "Okunamadı. Shizuku çalışıyor mu, rish kurulu mu?" ;;
 esac)
 read -rp "Başka işlem? (evet/hayır): " d || break
 case "$d" in evet|e|E|Evet) ;; *) break ;; esac

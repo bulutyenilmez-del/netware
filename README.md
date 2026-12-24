@@ -12,6 +12,7 @@ Termux için menülü, küçük bir yerel ağ inceleme aracı (bash).
 | 2 | Yerel ağda cihaz tarama (/24 - /32) | `nmap` | Gerekmez |
 | 3 | Bir cihazda ilk 1000 TCP port | `nmap` | Gerekmez |
 | 4 | 500 paket yakalama (`.pcap`) | `tcpdump` | **Gerçek root** |
+| 5 | IP-MAC (komşu) tablosu | `rish` (Shizuku) | Gerekmez |
 | q | Çıkış | | |
 
 Her işlemden önce izin sorulur, sonrasında "Başka işlem?" diye devam eder. Hedef olarak yalnızca özel (yerel) IP aralıkları kabul edilir.
@@ -25,13 +26,17 @@ cp netware/netware.sh "$PREFIX/bin/netware" && chmod +x "$PREFIX/bin/netware"
 
 `nmap` veya `tcpdump` yoksa araç kurmayı teklif eder.
 
+## Shizuku (isteğe bağlı)
+
+5 numara ve otomatik ağ seçimi için çalışan Shizuku ve `$PREFIX/bin` içinde `rish` gerekir. Shizuku root vermez, yalnızca ADB shell yetkisi verir.
+
 ## Kullanım
 
 ```bash
 netware
 ```
 
-1. Menüden seçim yap (`1`-`4`).
+1. Menüden seçim yap (`1`-`5`).
 2. İzin sorusuna `evet` de.
 3. İstenen bilgiyi gir:
    - Cihaz tarama: `192.168.1.0/24`
